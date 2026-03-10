@@ -61,15 +61,15 @@ struct Encoding<std::optional<T>> : EncodingIO<std::optional<T>> {
     using Type = std::optional<T>;
 
     static constexpr EncodingByte Prefix(const Type& value) {
-        return value ? Encoding<T>::Prefix(*value) : EncodingByte::Empty;
+        return value ? Encoding<T>::Prefix(*value) : EncodingByte::Nil;
     }
 
     static constexpr std::size_t Size(const Type& value) {
-        return value ? Encoding<T>::Size(*value) : BaseEncodingSize(EncodingByte::Empty);
+        return value ? Encoding<T>::Size(*value) : BaseEncodingSize(EncodingByte::Nil);
     }
 
     static constexpr bool Match(EncodingByte prefix) {
-        return prefix == EncodingByte::Empty || Encoding<T>::Match(prefix);
+        return prefix == EncodingByte::Nil || Encoding<T>::Match(prefix);
     }
 
     template <typename Writer>
@@ -83,7 +83,7 @@ struct Encoding<std::optional<T>> : EncodingIO<std::optional<T>> {
 
     template <typename Reader>
     static constexpr Status<void> ReadPayload(EncodingByte prefix, Type* value, Reader* reader) {
-        if(prefix == EncodingByte::Empty) {
+        if(prefix == EncodingByte::Nil) {
             value->reset();
         } else {
             T temp;

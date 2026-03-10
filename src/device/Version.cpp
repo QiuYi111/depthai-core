@@ -3,6 +3,7 @@
 
 namespace dai {
 
+/*
 semver::prerelease convertPreReleaseToSemver(Version::PreReleaseType type) {
     switch(type) {
         case Version::PreReleaseType::ALPHA:
@@ -17,6 +18,7 @@ semver::prerelease convertPreReleaseToSemver(Version::PreReleaseType type) {
             throw std::invalid_argument("Invalid pre-release type");
     }
 }
+*/
 
 class Version::Impl {
    public:
@@ -33,7 +35,7 @@ class Version::Impl {
             throw std::invalid_argument("Invalid version string");
         }
 
-        version = semver::version(semverStr);
+        semver::parse(semverStr, version);
     }
 
     Impl(unsigned major,
@@ -42,7 +44,25 @@ class Version::Impl {
          const PreReleaseType& type,
          const std::optional<uint16_t>& preReleaseVersion,
          const std::string& buildInfo)
-        : version(major, minor, patch, convertPreReleaseToSemver(type), preReleaseVersion), buildInfo(buildInfo) {}
+        : buildInfo(buildInfo) {
+        std::string v = std::to_string(major) + "." + std::to_string(minor) + "." + std::to_string(patch);
+        if(type != PreReleaseType::NONE) {
+            v += "-";
+            switch(type) {
+                case PreReleaseType::ALPHA: v += "alpha"; break;
+                case PreReleaseType::BETA: v += "beta"; break;
+                case PreReleaseType::RC: v += "rc"; break;
+                case PreReleaseType::NONE: break;
+                default: break;
+            }
+            if(preReleaseVersion) {
+                v += "." + std::to_string(*preReleaseVersion);
+            }
+        }
+        if(!semver::parse(v, version)) {
+            throw std::invalid_argument("Invalid version combination: " + v);
+        }
+    }
 
     bool operator==(const Impl& other) const {
         return version == other.version;
@@ -69,7 +89,7 @@ class Version::Impl {
     }
 
    private:
-    semver::version version;
+    semver::version<int, int, int> version;
     std::string buildInfo;
 };
 

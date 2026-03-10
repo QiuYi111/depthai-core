@@ -113,18 +113,19 @@ void BenchmarkIn::run() {
             }
 
             // Decide how to log (warn or info) once, then do all the logs
-            auto logFunc = [&](auto fmt, auto... args) {
-                if(properties.logReportsAsWarnings) {
-                    logger->warn(fmt, std::forward<decltype(args)>(args)...);
-                } else {
-                    logger->trace(fmt, std::forward<decltype(args)>(args)...);
+#define LOG_FUNC(...) \
+                if(properties.logReportsAsWarnings) { \
+                    logger->warn(__VA_ARGS__); \
+                } else { \
+                    logger->trace(__VA_ARGS__); \
                 }
-            };
 
             // Unconditional logs, using chosen severity
-            logFunc("FPS: {}", reportMessage->fps);
-            logFunc("Messages took {} s", reportMessage->timeTotal);
-            logFunc("Average latency: {} s", reportMessage->averageLatency);
+            LOG_FUNC("FPS: {}", reportMessage->fps);
+            LOG_FUNC("Messages took {} s", reportMessage->timeTotal);
+            LOG_FUNC("Average latency: {} s", reportMessage->averageLatency);
+
+#undef LOG_FUNC
 
             // Reset for next batch
             messageCount = 0;

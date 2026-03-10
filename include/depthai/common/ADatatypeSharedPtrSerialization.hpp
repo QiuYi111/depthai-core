@@ -20,7 +20,7 @@ struct Encoding<std::shared_ptr<dai::ADatatype>> : EncodingIO<std::shared_ptr<da
     using Type = std::shared_ptr<dai::ADatatype>;
 
     static constexpr EncodingByte Prefix(const Type& /* value */) {
-        return EncodingByte::Empty;
+        return EncodingByte::Nil;
     }
 
     static constexpr std::size_t Size(const Type& /* value */) {
@@ -28,7 +28,7 @@ struct Encoding<std::shared_ptr<dai::ADatatype>> : EncodingIO<std::shared_ptr<da
     }
 
     static constexpr bool Match(EncodingByte prefix) {
-        return prefix == EncodingByte::Empty;
+        return prefix == EncodingByte::Nil;
     }
 
     template <typename Writer>
