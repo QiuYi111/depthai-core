@@ -19,3 +19,6 @@
 [submodule "shared/depthai_boards"]
 	path = shared/depthai_boards
 	url = https://github.com/luxonis/depthai-boards
+[submodule "shared/depthai-shared"]
+	path = shared/depthai-shared
+	url = https://github.com/luxonis/depthai-shared.git
